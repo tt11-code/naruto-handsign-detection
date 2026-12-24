@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Fire Style: Great Fireball",
+    "signs": ["Snake", "Ram", "Monkey", "Boar", "Horse", "Tiger"],
+    "effect": "fire"
+  },
+  {
+    "name": "Chidori",
+    "signs": ["Ox", "Hare", "Monkey"],
+    "effect": "lightning"
+  },
+  {
+    "name": "Summoning",
+    "signs": ["Boar", "Dog", "Bird", "Monkey", "Ram"],
+    "effect": "smoke"
+  }
+]
