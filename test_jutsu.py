@@ -7,8 +7,10 @@ from pathlib import Path
 import numpy as np
 
 from effects import EFFECTS
+from gpu import Gpu
 from jutsu import SequenceTracker, load_jutsu
 from signs import balance_colour
+from sound import SOUNDS
 
 JUTSU = load_jutsu(Path(__file__).parent / "jutsu.json", EFFECTS)
 
@@ -70,6 +72,28 @@ class ColourTest(unittest.TestCase):
 
     def test_black_frame_is_safe(self):
         self.assertFalse(balance_colour(np.zeros((4, 4, 3), np.uint8)).any())
+
+
+class EffectTest(unittest.TestCase):
+    def test_every_effect_draws_to_the_end(self):
+        gpu = Gpu()
+        for size in ((720, 1280), (481, 641)):      # odd sizes too, as cameras vary
+            frame = np.full((*size, 3), 90, np.uint8)
+            person = np.zeros((144, 256), np.uint8)
+            for name, kind in EFFECTS.items():
+                effect = kind(gpu)
+                for t in np.linspace(0, effect.duration, 12):
+                    view = effect.draw(frame, t, (size[1] / 2, size[0] / 2), person)
+                    self.assertEqual((view.shape, view.dtype), (frame.shape, np.uint8), name)
+                    if abs(t - 2) < 0.2:
+                        self.assertGreater(np.abs(view.astype(int) - frame).mean(), 5, name)
+
+    def test_sounds_match_their_effect(self):
+        for name, make in SOUNDS.items():
+            sound = make()
+            self.assertAlmostEqual(len(sound) / 44100, EFFECTS[name].duration, places=2)
+            self.assertLess(abs(sound).max(), 1)
+            self.assertLess(abs(sound[-100:]).max(), 0.05)      # no click at the end
 
 
 class LoadTest(unittest.TestCase):

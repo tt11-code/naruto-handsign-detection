@@ -2,6 +2,8 @@
 import cv2
 import numpy as np
 
+from fire import Fire
+
 DURATION = 4.0
 SCALE = 4   # effects are drawn at 1/4 size, then enlarged: faster, and softens the edges
 
@@ -54,8 +56,9 @@ class _Particles:
 
 class _Effect:
     anchor = None   # which body part it follows: "mouth", "hand" or None
+    duration = DURATION
 
-    def __init__(self):
+    def __init__(self, gpu):
         self.last_t = 0
 
     def _dt(self, t):
@@ -63,39 +66,10 @@ class _Effect:
         return dt
 
 
-class Fire(_Effect):
-    anchor = "mouth"
-
-    def __init__(self):
-        super().__init__()
-        self.particles = _Particles()
-
-    def draw(self, frame, t, at):
-        layer = _blank(frame)
-        h = layer.shape[0]
-        dt = self._dt(t)
-        origin = np.array(at) / SCALE
-        if t < DURATION - 0.8:
-            self.particles.emit(int(260 * dt) + 1, origin, h * min(1.0, 0.3 + t * 0.5), 0.8)
-        self.particles.step(dt, drag=1, lift=h * 0.5)
-        for (x, y), (vx, vy), age in zip(self.particles.pos, self.particles.vel,
-                                         self.particles.age / self.particles.life):
-            # Stretched along their motion, so they read as flames instead of dots
-            size = h * (0.02 + 0.09 * age)
-            tail = (int(x - vx * 0.12), int(y - vy * 0.12))
-            cv2.line(layer, tail, (int(x), int(y)), float(1 - age * 0.75), max(1, int(size)))
-        layer = cv2.GaussianBlur(layer, (0, 0), h * 0.018)
-        heat = _enlarge(layer, frame) * _strength(t)
-        # Blue, green, red: rises through red, orange and yellow to white as heat grows
-        glow = np.dstack([np.clip(heat * 2.2 - 1.5, 0, 1), np.clip(heat * 1.7 - 0.35, 0, 1), np.clip(heat * 2.2, 0, 1)])
-        cover = np.clip(heat * 1.6, 0, 1)[..., None]
-        return (frame * (1 - cover * 0.85) + glow * 255).clip(0, 255).astype(np.uint8)
-
-
 class Lightning(_Effect):
     anchor = "hand"
 
-    def draw(self, frame, t, at):
+    def draw(self, frame, t, at, person):
         layer = _blank(frame)
         h = layer.shape[0]
         origin = np.array(at) / SCALE
@@ -125,11 +99,11 @@ class Lightning(_Effect):
 
 
 class Smoke(_Effect):
-    def __init__(self):
-        super().__init__()
+    def __init__(self, gpu):
+        super().__init__(gpu)
         self.particles = None
 
-    def draw(self, frame, t, at):
+    def draw(self, frame, t, at, person):
         layer = _blank(frame)
         h, w = layer.shape
         dt = self._dt(t)

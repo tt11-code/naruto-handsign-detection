@@ -4,11 +4,13 @@ Recognises the 12 Naruto hand signs from a webcam and names them on screen. Make
 
 | Jutsu | Signs | Effect |
 |---|---|---|
-| Great Fireball | Snake, Ram, Monkey, Boar, Horse, Tiger | Fire from your mouth |
+| Great Fireball | Snake, Ram, Monkey, Boar, Horse, Tiger | A jet from your mouth that swells into a fireball and lights you up |
 | Chidori | Ox, Hare, Monkey | Lightning around your hand |
 | Summoning | Boar, Dog, Bird, Monkey, Ram | Smoke burst |
 
 ## Run
+
+Needs Windows and a graphics card with OpenGL 3.3 (most from the last ten years).
 
 Setup, once (Python 3.12):
 
@@ -21,7 +23,7 @@ Then:
 
 If the wrong camera opens (OBS adds a virtual one), try `main.py 1` or `main.py 2`. A video file path works too.
 
-Keys: `H` shows the jutsu list, `Q` quits.
+Keys: `H` shows the jutsu list, `M` turns sound off and on, `Q` quits.
 
 ## Making signs
 
@@ -38,4 +40,4 @@ Add an entry to `jutsu.json`. The effect can be `fire`, `lightning` or `smoke`.
 ## Credits
 
 - Sign model: [NARUTO-HandSignDetection](https://github.com/Kazuhito00/NARUTO-HandSignDetection) by KazuhitoTakahashi, MIT license (in `models/`)
-- Face and hand tracking models: Google MediaPipe
+- Face, hand and body tracking models: Google MediaPipe
