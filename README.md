@@ -25,7 +25,7 @@ Keys: `H` shows the jutsu list, `Q` quits.
 
 ## Making signs
 
-Hold each sign for about 0.3 seconds, and start the next within 3 seconds. A wrong sign resets the sequence. Sit back so your hands don't fill the picture. The timings are at the top of `jutsu.py`.
+Hold each sign for about 0.3 seconds, and start the next within 3 seconds. A wrong sign resets the sequence. Sit back so your hands don't fill the picture, and face a window or bright light: Ox and Tiger fail in dim rooms. The timings are at the top of `jutsu.py`.
 
 ## Adding a jutsu
 

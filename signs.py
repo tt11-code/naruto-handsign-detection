@@ -10,6 +10,13 @@ CLASS_COUNT = 15
 SIZE = 416
 
 
+def balance_colour(frame):
+    """Remove a colour cast, such as yellow lamplight, without changing the brightness."""
+    # Brightness is left alone: correcting it too made Ox worse in dim test photos (4 of 20, from 19).
+    means = frame.mean(axis=(0, 1)) + 1     # +1 avoids dividing by zero on a black frame
+    return np.clip(frame * (means.mean() / means), 0, 255).astype(np.uint8)
+
+
 class SignDetector:
     def __init__(self, model_path, min_score=0.45):
         self.session = onnxruntime.InferenceSession(str(model_path), providers=["CPUExecutionProvider"])
@@ -32,7 +39,7 @@ class SignDetector:
         # Averaging mirrored and zoomed-out views beat a single view on test photos (87% vs 78%).
         for zoom in (1, 0.7):
             ratio = zoom * SIZE / max(h, w)
-            small = cv2.resize(frame, (int(w * ratio), int(h * ratio)))
+            small = balance_colour(cv2.resize(frame, (int(w * ratio), int(h * ratio))))
             for view in (small, small[:, ::-1]):
                 padded = np.full((SIZE, SIZE, 3), 114, np.uint8)
                 padded[:view.shape[0], :view.shape[1]] = view

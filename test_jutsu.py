@@ -4,8 +4,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import numpy as np
+
 from effects import EFFECTS
 from jutsu import SequenceTracker, load_jutsu
+from signs import balance_colour
 
 JUTSU = load_jutsu(Path(__file__).parent / "jutsu.json", EFFECTS)
 
@@ -58,6 +61,15 @@ class SequenceTest(unittest.TestCase):
         self.show("Ox")
         self.show(None, 3.5)
         self.assertEqual(self.tracker.done, [])
+
+
+class ColourTest(unittest.TestCase):
+    def test_colour_cast_is_removed(self):
+        yellow = np.full((4, 4, 3), (60, 120, 150), np.uint8)
+        self.assertLessEqual(np.ptp(balance_colour(yellow)), 2)
+
+    def test_black_frame_is_safe(self):
+        self.assertFalse(balance_colour(np.zeros((4, 4, 3), np.uint8)).any())
 
 
 class LoadTest(unittest.TestCase):
