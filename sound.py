@@ -33,7 +33,40 @@ def fire_roar():
     return np.tanh(breath + whoomp * 0.9 + roar + crackle) * 0.8
 
 
-SOUNDS = {"fire": fire_roar}
+def chidori():
+    """Rising buzz, a zap, then crackle and the chirping of a thousand birds: matches lightning.py."""
+    rng = np.random.default_rng(6)
+    t = np.arange(int(4 * RATE)) / RATE
+    count = len(t)
+    level = np.interp(t, [0, 0.35, 0.42, 0.9, 3.4, 3.9], [0, 0.25, 1, 0.75, 0.75, 0])
+    hum = np.tanh(3 * np.sin(2 * np.pi * 100 * t) + 2 * np.sin(2 * np.pi * 151 * t)) * 0.1
+    # Each crackle is a sharp burst that dies in a few milliseconds
+    snaps = (rng.random(count) < 90 / RATE) * rng.uniform(0.2, 1, count) ** 2
+    crackle = np.convolve(snaps, np.exp(-np.arange(900) / 130))[:count] * _noise(count, 1200, 9000) * 0.45
+    birds = np.zeros(count)
+    for start in np.sort(rng.uniform(0.45, 3.5, 110)):
+        n = int(rng.uniform(0.03, 0.07) * RATE)
+        pitch = rng.uniform(2600, 4800) * np.linspace(1, rng.uniform(0.7, 1.4), n)
+        i = int(start * RATE)
+        birds[i:i + n] += np.sin(2 * np.pi * np.cumsum(pitch) / RATE) * np.hanning(n) * rng.uniform(0.05, 0.16)
+    since = np.maximum(t - 0.4, 0)
+    zap = _noise(count, 200, 6000) * np.exp(-9 * since) * (t > 0.4) * 0.5
+    return np.tanh((hum + crackle + birds) * level + zap) * 0.75
+
+
+def smoke_boom():
+    """A low rumble, a deep boom, then a long hiss: matches smoke.py."""
+    t = np.arange(int(4 * RATE)) / RATE
+    count = len(t)
+    since = np.maximum(t - 0.3, 0)
+    rumble = _noise(count, 30, 200) * np.interp(t, [0, 0.3, 0.35], [0, 0.2, 0])
+    boom = np.sin(2 * np.pi * (34 * since + 7 * (1 - np.exp(-7 * since)))) * np.exp(-2.8 * since) * (t > 0.3)
+    burst = _noise(count, 80, 2500) * np.exp(-5 * since) * np.interp(t, [0.29, 0.31], [0, 0.5])
+    hiss = _noise(count, 600, 4000) * np.interp(t, [0.3, 0.6, 1.7, 3.9], [0, 0.16, 0.09, 0])
+    return np.tanh(rumble + boom + burst + hiss) * 0.85
+
+
+SOUNDS = {"fire": fire_roar, "lightning": chidori, "smoke": smoke_boom}
 
 
 class Player:

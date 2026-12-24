@@ -22,6 +22,22 @@ float fbm(vec3 p) {
 """
 
 
+def _puffs(size=48):
+    """A repeating 3D block of round blobs, large to small: brightest at each blob's middle."""
+    rng, total = np.random.default_rng(5), 0
+    grid = np.stack(np.meshgrid(*[(np.arange(size) + 0.5) / size] * 3, indexing="ij"), -1).astype("f4")
+    for cells, share in ((4, 0.6), (8, 0.28), (16, 0.12)):
+        middles = rng.random((cells, cells, cells, 3), "f4")
+        cell = (grid * cells).astype(int)
+        nearest = np.full((size,) * 3, 9, "f4")
+        for step in np.ndindex(3, 3, 3):
+            near = cell + step - 1
+            gap = near + middles[tuple(np.moveaxis(near % cells, -1, 0))] - grid * cells
+            nearest = np.minimum(nearest, (gap ** 2).sum(-1))
+        total = total + share * (1 - np.sqrt(nearest))
+    return total.astype("f4")
+
+
 class Gpu:
     def __init__(self):
         try:
@@ -35,6 +51,9 @@ class Gpu:
         random = np.random.default_rng(3).random((32, 32, 32), "f4")
         self.noise = self.ctx.texture3d((32, 32, 32), 1, random.tobytes(), dtype="f4")
         self.noise.filter = moderngl.LINEAR, moderngl.LINEAR
+        puffs = _puffs()
+        self.puffs = self.ctx.texture3d(puffs.shape, 1, puffs.tobytes(), dtype="f4")
+        self.puffs.filter = moderngl.LINEAR, moderngl.LINEAR
 
     def program(self, source, vertex=QUAD):
         """A shader, compiled only once, because compiling causes a stutter."""

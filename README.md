@@ -5,8 +5,8 @@ Recognises the 12 Naruto hand signs from a webcam and names them on screen. Make
 | Jutsu | Signs | Effect |
 |---|---|---|
 | Great Fireball | Snake, Ram, Monkey, Boar, Horse, Tiger | A jet from your mouth that swells into a fireball and lights you up |
-| Chidori | Ox, Hare, Monkey | Lightning around your hand |
-| Summoning | Boar, Dog, Bird, Monkey, Ram | Smoke burst |
+| Chidori | Ox, Hare, Monkey | A crackling core around your hand that throws bolts and lights you blue |
+| Summoning | Boar, Dog, Bird, Monkey, Ram | Smoke bursts up in front of and behind you |
 
 ## Run
 
